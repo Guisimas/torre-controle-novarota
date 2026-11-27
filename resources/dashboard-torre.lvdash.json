@@ -1,0 +1,2161 @@
+{
+  "datasets": [
+    {
+      "name": "kpis_operacao",
+      "displayName": "KPIs da operação",
+      "queryLines": [
+        "WITH semanas AS (\n",
+        "  SELECT sum(entregas) AS entregas,\n",
+        "         sum(entregas_no_prazo) AS no_prazo,\n",
+        "         sum(CASE WHEN semana >= DATE'2026-10-05' THEN entregas END) AS entregas_4s,\n",
+        "         sum(CASE WHEN semana >= DATE'2026-10-05' THEN entregas_no_prazo END) AS no_prazo_4s,\n",
+        "         sum(baixas_suspeitas) AS baixas_suspeitas\n",
+        "  FROM fato_unidade_semana\n",
+        "),\n",
+        "custo AS (SELECT sum(custo_total) AS custo_total FROM fato_custo_mes),\n",
+        "farol AS (\n",
+        "  SELECT count_if(situacao = 'crítico') AS unidades_criticas,\n",
+        "         count_if(situacao = 'atenção') AS unidades_em_atencao\n",
+        "  FROM unidade_situacao_atual\n",
+        ")\n",
+        "SELECT s.entregas,\n",
+        "       s.no_prazo / s.entregas AS pct_no_prazo,\n",
+        "       s.no_prazo_4s / s.entregas_4s AS pct_no_prazo_4_semanas,\n",
+        "       c.custo_total / s.entregas AS custo_por_entrega,\n",
+        "       f.unidades_criticas,\n",
+        "       f.unidades_em_atencao,\n",
+        "       s.baixas_suspeitas\n",
+        "FROM semanas s CROSS JOIN custo c CROSS JOIN farol f\n"
+      ]
+    },
+    {
+      "name": "sla_4_semanas_unidade",
+      "displayName": "% no prazo das últimas 4 semanas por unidade",
+      "queryLines": [
+        "SELECT unidade, pct_no_prazo_ultimas_4_semanas / 100 AS pct_no_prazo_4_semanas, situacao\n",
+        "FROM unidade_situacao_atual\n",
+        "ORDER BY pct_no_prazo_ultimas_4_semanas\n"
+      ]
+    },
+    {
+      "name": "sla_semanal_tipo",
+      "displayName": "% no prazo semanal por tipo de unidade",
+      "queryLines": [
+        "SELECT semana, tipo_unidade,\n",
+        "       sum(entregas_no_prazo) / sum(entregas) AS pct_no_prazo\n",
+        "FROM fato_unidade_semana\n",
+        "WHERE semana >= DATE'2026-08-03'\n",
+        "GROUP BY semana, tipo_unidade\n",
+        "ORDER BY semana, tipo_unidade\n"
+      ]
+    },
+    {
+      "name": "sla_x_custo_unidade",
+      "displayName": "% no prazo × custo por entrega",
+      "queryLines": [
+        "SELECT unidade, pct_no_prazo / 100 AS pct_no_prazo, custo_por_entrega, entregas, situacao\n",
+        "FROM unidade_situacao_atual\n"
+      ]
+    },
+    {
+      "name": "situacao_unidades",
+      "displayName": "Situação atual das unidades",
+      "queryLines": [
+        "SELECT unidade, tipo_unidade, entregas,\n",
+        "       pct_no_prazo / 100 AS pct_no_prazo,\n",
+        "       pct_no_prazo_ultimas_4_semanas / 100 AS pct_no_prazo_4_semanas,\n",
+        "       tendencia, custo_por_entrega, baixas_suspeitas, situacao\n",
+        "FROM unidade_situacao_atual\n",
+        "ORDER BY pct_no_prazo_ultimas_4_semanas\n"
+      ]
+    },
+    {
+      "name": "atrasadas_em_aberto",
+      "displayName": "Entregas atrasadas em aberto hoje",
+      "queryLines": [
+        "SELECT pedido_id,\n",
+        "       CASE WHEN transportadora = 'propria' THEN cd_id ELSE transportadora END AS unidade,\n",
+        "       uf,\n",
+        "       data_prometida,\n",
+        "       datediff(DATE'2026-11-01', data_prometida) AS dias_de_atraso\n",
+        "FROM lakehouse_novarota.silver.entregas\n",
+        "WHERE status_entrega = 'em_transito'\n",
+        "  AND data_prometida < DATE'2026-11-01'\n",
+        "ORDER BY dias_de_atraso DESC, pedido_id\n"
+      ]
+    },
+    {
+      "name": "top_motoristas_alerta",
+      "displayName": "Top 15 motoristas por baixas suspeitas e tickets",
+      "queryLines": [
+        "SELECT motorista_id || ' · ' || nome AS motorista,\n",
+        "       sum(baixas_suspeitas) AS baixas_suspeitas,\n",
+        "       sum(tickets_sac) AS tickets_sac,\n",
+        "       sum(baixas_suspeitas) + sum(tickets_sac) AS alertas\n",
+        "FROM motorista_semana\n",
+        "GROUP BY motorista_id, nome\n",
+        "ORDER BY alertas DESC\n",
+        "LIMIT 15\n"
+      ]
+    },
+    {
+      "name": "desempenho_motoristas",
+      "displayName": "Desempenho por motorista no período",
+      "queryLines": [
+        "SELECT motorista_id, nome, cd_id, vinculo, temporario,\n",
+        "       sum(rotas) AS rotas,\n",
+        "       sum(entregas) AS entregas,\n",
+        "       sum(entregas_no_prazo) / sum(entregas) AS pct_no_prazo,\n",
+        "       sum(tentativas_sem_sucesso) / (sum(entregas) + sum(tentativas_sem_sucesso)) AS pct_insucesso,\n",
+        "       sum(baixas_suspeitas) AS baixas_suspeitas,\n",
+        "       sum(tickets_sac) AS tickets_sac,\n",
+        "       bool_or(sla_sob_suspeita) AS sla_sob_suspeita\n",
+        "FROM motorista_semana\n",
+        "GROUP BY motorista_id, nome, cd_id, vinculo, temporario\n",
+        "ORDER BY pct_no_prazo ASC NULLS LAST, baixas_suspeitas DESC\n"
+      ]
+    },
+    {
+      "name": "sac_categoria_unidade",
+      "displayName": "Chamados do SAC por categoria e unidade (30 dias)",
+      "queryLines": [
+        "SELECT CASE WHEN e.transportadora = 'propria' THEN e.cd_id ELSE e.transportadora END AS unidade,\n",
+        "       s.categoria,\n",
+        "       count(*) AS chamados\n",
+        "FROM sac_classificado s\n",
+        "JOIN lakehouse_novarota.silver.entregas e ON e.pedido_id = s.pedido_id\n",
+        "WHERE s.aberto_em >= DATE'2026-11-01' - INTERVAL 30 DAYS\n",
+        "  AND s.categoria NOT IN ('elogio', 'outros')\n",
+        "GROUP BY 1, 2\n"
+      ]
+    },
+    {
+      "name": "kpis_parceiras",
+      "displayName": "KPIs das parceiras",
+      "queryLines": [
+        "SELECT sum(fatura_bruta) AS fatura_bruta,\n",
+        "       sum(multa_por_atraso) AS multa_por_atraso,\n",
+        "       sum(desconto_sla) AS desconto_sla,\n",
+        "       sum(fatura_liquida) AS fatura_liquida\n",
+        "FROM multa_parceira_mes\n"
+      ]
+    },
+    {
+      "name": "sla_contratual_mes",
+      "displayName": "% no prazo contratual por mês",
+      "queryLines": [
+        "SELECT mes,\n",
+        "       CASE transportadora WHEN 'transrapido' THEN 'TransRápido' ELSE 'Via Sul' END AS transportadora,\n",
+        "       entregas_no_prazo_contratual / entregas AS pct_no_prazo_contratual,\n",
+        "       meta_sla_pct / 100 AS meta\n",
+        "FROM multa_parceira_mes\n",
+        "WHERE entregas > 0\n",
+        "ORDER BY mes, transportadora\n"
+      ]
+    },
+    {
+      "name": "custo_categoria_unidade",
+      "displayName": "Custo por categoria e unidade",
+      "queryLines": [
+        "SELECT unidade, categoria, sum(valor) AS custo\n",
+        "FROM (\n",
+        "  SELECT unidade,\n",
+        "         stack(6,\n",
+        "           'combustível',   custo_combustivel,\n",
+        "           'agregado',      custo_agregado,\n",
+        "           'pedágio',       custo_pedagio,\n",
+        "           'folha',         custo_folha,\n",
+        "           'manutenção',    custo_manutencao,\n",
+        "           'transportadora', custo_transportadora) AS (categoria, valor)\n",
+        "  FROM fato_custo_mes\n",
+        ")\n",
+        "GROUP BY unidade, categoria\n"
+      ]
+    },
+    {
+      "name": "multa_parceira",
+      "displayName": "Multa contratual por parceira e mês",
+      "queryLines": [
+        "SELECT CASE transportadora WHEN 'transrapido' THEN 'TransRápido' ELSE 'Via Sul' END AS transportadora,\n",
+        "       mes, entregas,\n",
+        "       pct_no_prazo_contratual / 100 AS pct_no_prazo_contratual,\n",
+        "       meta_sla_pct / 100 AS meta,\n",
+        "       multa_por_atraso, desconto_sla, fatura_bruta, fatura_liquida\n",
+        "FROM multa_parceira_mes\n",
+        "ORDER BY transportadora, mes\n"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "operacao",
+      "displayName": "Operação",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "titulo_operacao",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Onde o SLA está estourando agora?\n",
+                "\n",
+                "Período de 01/08 a 31/10/2026, hoje = 01/11/2026. Farol: abaixo de 95% é atenção e abaixo de 90% é crítico."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_entregas",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpis_operacao",
+                  "fields": [
+                    {
+                      "name": "entregas",
+                      "expression": "`entregas`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "entregas",
+                  "displayName": "Entregas no período",
+                  "format": {
+                    "type": "number",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Entregas no período"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_pct_periodo",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpis_operacao",
+                  "fields": [
+                    {
+                      "name": "pct_no_prazo",
+                      "expression": "`pct_no_prazo`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "pct_no_prazo",
+                  "displayName": "% no prazo do período",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "% no prazo do período"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_pct_4_semanas",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpis_operacao",
+                  "fields": [
+                    {
+                      "name": "pct_no_prazo_4_semanas",
+                      "expression": "`pct_no_prazo_4_semanas`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "pct_no_prazo_4_semanas",
+                  "displayName": "% no prazo · últimas 4 semanas",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "% no prazo · últimas 4 semanas",
+                "showDescription": true,
+                "description": "Semanas a partir de 05/10"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_custo_entrega",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpis_operacao",
+                  "fields": [
+                    {
+                      "name": "custo_por_entrega",
+                      "expression": "`custo_por_entrega`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "custo_por_entrega",
+                  "displayName": "Custo por entrega",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "BRL",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Custo por entrega",
+                "showDescription": true,
+                "description": "Custo total sem aluguel ÷ entregas"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_criticas",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpis_operacao",
+                  "fields": [
+                    {
+                      "name": "unidades_criticas",
+                      "expression": "`unidades_criticas`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "unidades_criticas",
+                  "displayName": "Unidades críticas",
+                  "format": {
+                    "type": "number",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Unidades críticas",
+                "showDescription": true,
+                "description": "Das 7, pelas últimas 4 semanas"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_atencao",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpis_operacao",
+                  "fields": [
+                    {
+                      "name": "unidades_em_atencao",
+                      "expression": "`unidades_em_atencao`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "unidades_em_atencao",
+                  "displayName": "Unidades em atenção",
+                  "format": {
+                    "type": "number",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Unidades em atenção",
+                "showDescription": true,
+                "description": "Das 7, pelas últimas 4 semanas"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 5,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_baixas",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpis_operacao",
+                  "fields": [
+                    {
+                      "name": "baixas_suspeitas",
+                      "expression": "`baixas_suspeitas`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "baixas_suspeitas",
+                  "displayName": "Baixas suspeitas",
+                  "format": {
+                    "type": "number",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Baixas suspeitas",
+                "showDescription": true,
+                "description": "GPS da baixa a mais de 1 km do cliente"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 5,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "sla_4_semanas_unidade",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "sla_4_semanas_unidade",
+                  "fields": [
+                    {
+                      "name": "unidade",
+                      "expression": "`unidade`"
+                    },
+                    {
+                      "name": "pct_no_prazo_4_semanas",
+                      "expression": "`pct_no_prazo_4_semanas`"
+                    },
+                    {
+                      "name": "situacao",
+                      "expression": "`situacao`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "unidade",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Unidade"
+                },
+                "y": {
+                  "fieldName": "pct_no_prazo_4_semanas",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "% no prazo",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "situacao",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "crítico",
+                        "color": "#F25C54"
+                      },
+                      {
+                        "value": "atenção",
+                        "color": "#F4B942"
+                      },
+                      {
+                        "value": "ok",
+                        "color": "#4FD1C5"
+                      }
+                    ]
+                  },
+                  "displayName": "Situação"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "% no prazo das últimas 4 semanas por unidade",
+                "showDescription": true,
+                "description": "Regra de corte: 95% atenção, 90% crítico"
+              },
+              "annotations": [
+                {
+                  "type": "horizontal-line",
+                  "encodings": {
+                    "y": {
+                      "dataValue": "0.95",
+                      "dataType": "DOUBLE"
+                    },
+                    "label": {
+                      "value": "95% · atenção"
+                    },
+                    "color": {
+                      "value": "#F4B942"
+                    }
+                  }
+                },
+                {
+                  "type": "horizontal-line",
+                  "encodings": {
+                    "y": {
+                      "dataValue": "0.9",
+                      "dataType": "DOUBLE"
+                    },
+                    "label": {
+                      "value": "90% · crítico"
+                    },
+                    "color": {
+                      "value": "#F25C54"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "sla_semanal_tipo",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "sla_semanal_tipo",
+                  "fields": [
+                    {
+                      "name": "semana",
+                      "expression": "`semana`"
+                    },
+                    {
+                      "name": "tipo_unidade",
+                      "expression": "`tipo_unidade`"
+                    },
+                    {
+                      "name": "pct_no_prazo",
+                      "expression": "`pct_no_prazo`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "semana",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Semana"
+                },
+                "y": {
+                  "fieldName": "pct_no_prazo",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "% no prazo",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "tipo_unidade",
+                  "displayName": "Tipo de unidade",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "frota_propria",
+                        "color": "#00B37E"
+                      },
+                      {
+                        "value": "parceira",
+                        "color": "#0E5E6F"
+                      }
+                    ]
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "% no prazo semanal",
+                "showDescription": true,
+                "description": "Frota própria × parceiras; a queda de outubro é o pico do Dia das Crianças"
+              },
+              "annotations": [
+                {
+                  "type": "horizontal-line",
+                  "encodings": {
+                    "y": {
+                      "dataValue": "0.95",
+                      "dataType": "DOUBLE"
+                    },
+                    "label": {
+                      "value": "95%"
+                    },
+                    "color": {
+                      "value": "#F4B942"
+                    }
+                  }
+                },
+                {
+                  "type": "horizontal-line",
+                  "encodings": {
+                    "y": {
+                      "dataValue": "0.9",
+                      "dataType": "DOUBLE"
+                    },
+                    "label": {
+                      "value": "90%"
+                    },
+                    "color": {
+                      "value": "#F25C54"
+                    }
+                  }
+                },
+                {
+                  "type": "vertical-line",
+                  "encodings": {
+                    "x": {
+                      "dataValue": "2026-10-12",
+                      "dataType": "DATE"
+                    },
+                    "label": {
+                      "value": "Dia das Crianças"
+                    },
+                    "color": {
+                      "value": "#93A89F"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 8,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "sla_x_custo_unidade",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "sla_x_custo_unidade",
+                  "fields": [
+                    {
+                      "name": "unidade",
+                      "expression": "`unidade`"
+                    },
+                    {
+                      "name": "pct_no_prazo",
+                      "expression": "`pct_no_prazo`"
+                    },
+                    {
+                      "name": "custo_por_entrega",
+                      "expression": "`custo_por_entrega`"
+                    },
+                    {
+                      "name": "entregas",
+                      "expression": "`entregas`"
+                    },
+                    {
+                      "name": "situacao",
+                      "expression": "`situacao`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "scatter",
+              "encodings": {
+                "x": {
+                  "fieldName": "custo_por_entrega",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Custo por entrega",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "BRL",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "pct_no_prazo",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "% no prazo",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                },
+                "size": {
+                  "fieldName": "entregas",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Entregas"
+                },
+                "color": {
+                  "fieldName": "situacao",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "crítico",
+                        "color": "#F25C54"
+                      },
+                      {
+                        "value": "atenção",
+                        "color": "#F4B942"
+                      },
+                      {
+                        "value": "ok",
+                        "color": "#4FD1C5"
+                      }
+                    ]
+                  },
+                  "displayName": "Situação"
+                },
+                "extra": [
+                  {
+                    "fieldName": "unidade",
+                    "displayName": "Unidade"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "% no prazo × custo por entrega",
+                "showDescription": true,
+                "description": "Um ponto por unidade; o tamanho é o volume de entregas"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 15,
+            "width": 5,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "situacao_unidades",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "situacao_unidades",
+                  "fields": [
+                    {
+                      "name": "unidade",
+                      "expression": "`unidade`"
+                    },
+                    {
+                      "name": "tipo_unidade",
+                      "expression": "`tipo_unidade`"
+                    },
+                    {
+                      "name": "entregas",
+                      "expression": "`entregas`"
+                    },
+                    {
+                      "name": "pct_no_prazo",
+                      "expression": "`pct_no_prazo`"
+                    },
+                    {
+                      "name": "pct_no_prazo_4_semanas",
+                      "expression": "`pct_no_prazo_4_semanas`"
+                    },
+                    {
+                      "name": "tendencia",
+                      "expression": "`tendencia`"
+                    },
+                    {
+                      "name": "custo_por_entrega",
+                      "expression": "`custo_por_entrega`"
+                    },
+                    {
+                      "name": "baixas_suspeitas",
+                      "expression": "`baixas_suspeitas`"
+                    },
+                    {
+                      "name": "situacao",
+                      "expression": "`situacao`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "unidade",
+                    "displayName": "Unidade"
+                  },
+                  {
+                    "fieldName": "tipo_unidade",
+                    "displayName": "Tipo"
+                  },
+                  {
+                    "fieldName": "entregas",
+                    "displayName": "Entregas",
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 0
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "pct_no_prazo",
+                    "displayName": "% no prazo",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "pct_no_prazo_4_semanas",
+                    "displayName": "% últimas 4 semanas",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "tendencia",
+                    "displayName": "Tendência"
+                  },
+                  {
+                    "fieldName": "custo_por_entrega",
+                    "displayName": "Custo por entrega",
+                    "format": {
+                      "type": "number-currency",
+                      "currencyCode": "BRL",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "baixas_suspeitas",
+                    "displayName": "Baixas suspeitas",
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 0
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "situacao",
+                    "displayName": "Situação"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Situação atual das unidades"
+              }
+            }
+          },
+          "position": {
+            "x": 5,
+            "y": 15,
+            "width": 7,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "atrasadas_em_aberto",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "atrasadas_em_aberto",
+                  "fields": [
+                    {
+                      "name": "pedido_id",
+                      "expression": "`pedido_id`"
+                    },
+                    {
+                      "name": "unidade",
+                      "expression": "`unidade`"
+                    },
+                    {
+                      "name": "uf",
+                      "expression": "`uf`"
+                    },
+                    {
+                      "name": "data_prometida",
+                      "expression": "`data_prometida`"
+                    },
+                    {
+                      "name": "dias_de_atraso",
+                      "expression": "`dias_de_atraso`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "pedido_id",
+                    "displayName": "Pedido"
+                  },
+                  {
+                    "fieldName": "unidade",
+                    "displayName": "Unidade"
+                  },
+                  {
+                    "fieldName": "uf",
+                    "displayName": "UF"
+                  },
+                  {
+                    "fieldName": "data_prometida",
+                    "displayName": "Data prometida"
+                  },
+                  {
+                    "fieldName": "dias_de_atraso",
+                    "displayName": "Dias de atraso até hoje",
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Entregas atrasadas em aberto hoje",
+                "showDescription": true,
+                "description": "Em trânsito com a data prometida antes de 01/11/2026"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 23,
+            "width": 12,
+            "height": 7
+          }
+        }
+      ]
+    },
+    {
+      "name": "motoristas",
+      "displayName": "Motoristas",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "titulo_motoristas",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Quem está entregando mal, e quem está dando baixa sem entregar?\n",
+                "\n",
+                "Baixa suspeita: o GPS da baixa ficou a mais de 1 km do endereço do cliente. 🔍 SLA sob suspeita: SLA de 95% ou mais numa semana com baixa suspeita, ou seja, o motorista parece ótimo no SLA porque dá baixa sem entregar."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "top_motoristas_alerta",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "top_motoristas_alerta",
+                  "fields": [
+                    {
+                      "name": "motorista",
+                      "expression": "`motorista`"
+                    },
+                    {
+                      "name": "baixas_suspeitas",
+                      "expression": "`baixas_suspeitas`"
+                    },
+                    {
+                      "name": "tickets_sac",
+                      "expression": "`tickets_sac`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "fields": [
+                    {
+                      "fieldName": "baixas_suspeitas",
+                      "displayName": "Baixas suspeitas"
+                    },
+                    {
+                      "fieldName": "tickets_sac",
+                      "displayName": "Tickets do SAC"
+                    }
+                  ]
+                },
+                "y": {
+                  "fieldName": "motorista",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Motorista"
+                },
+                "color": {
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "Baixas suspeitas",
+                        "color": "#F25C54"
+                      },
+                      {
+                        "value": "Tickets do SAC",
+                        "color": "#F4B942"
+                      }
+                    ]
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Top 15 motoristas · baixas suspeitas + tickets do SAC",
+                "showDescription": true,
+                "description": "No período inteiro"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 6,
+            "height": 9
+          }
+        },
+        {
+          "widget": {
+            "name": "sac_categoria_unidade",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "sac_categoria_unidade",
+                  "fields": [
+                    {
+                      "name": "unidade",
+                      "expression": "`unidade`"
+                    },
+                    {
+                      "name": "categoria",
+                      "expression": "`categoria`"
+                    },
+                    {
+                      "name": "chamados",
+                      "expression": "`chamados`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "unidade",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Unidade"
+                },
+                "y": {
+                  "fieldName": "chamados",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Chamados"
+                },
+                "color": {
+                  "fieldName": "categoria",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "nao_recebido",
+                        "color": "#F25C54"
+                      },
+                      {
+                        "value": "atraso",
+                        "color": "#F4B942"
+                      },
+                      {
+                        "value": "avaria",
+                        "color": "#0E5E6F"
+                      },
+                      {
+                        "value": "endereco",
+                        "color": "#4FD1C5"
+                      },
+                      {
+                        "value": "cancelamento",
+                        "color": "#93A89F"
+                      },
+                      {
+                        "value": "cobranca",
+                        "color": "#7FD8B5"
+                      }
+                    ]
+                  },
+                  "displayName": "Categoria"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Chamados do SAC por categoria e unidade",
+                "showDescription": true,
+                "description": "Últimos 30 dias, sem elogio e outros"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 6,
+            "height": 9
+          }
+        },
+        {
+          "widget": {
+            "name": "desempenho_motoristas",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "desempenho_motoristas",
+                  "fields": [
+                    {
+                      "name": "motorista_id",
+                      "expression": "`motorista_id`"
+                    },
+                    {
+                      "name": "nome",
+                      "expression": "`nome`"
+                    },
+                    {
+                      "name": "cd_id",
+                      "expression": "`cd_id`"
+                    },
+                    {
+                      "name": "vinculo",
+                      "expression": "`vinculo`"
+                    },
+                    {
+                      "name": "temporario",
+                      "expression": "`temporario`"
+                    },
+                    {
+                      "name": "rotas",
+                      "expression": "`rotas`"
+                    },
+                    {
+                      "name": "entregas",
+                      "expression": "`entregas`"
+                    },
+                    {
+                      "name": "pct_no_prazo",
+                      "expression": "`pct_no_prazo`"
+                    },
+                    {
+                      "name": "pct_insucesso",
+                      "expression": "`pct_insucesso`"
+                    },
+                    {
+                      "name": "baixas_suspeitas",
+                      "expression": "`baixas_suspeitas`"
+                    },
+                    {
+                      "name": "tickets_sac",
+                      "expression": "`tickets_sac`"
+                    },
+                    {
+                      "name": "sla_sob_suspeita",
+                      "expression": "`sla_sob_suspeita`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "motorista_id",
+                    "displayName": "Motorista"
+                  },
+                  {
+                    "fieldName": "nome",
+                    "displayName": "Nome"
+                  },
+                  {
+                    "fieldName": "cd_id",
+                    "displayName": "CD"
+                  },
+                  {
+                    "fieldName": "vinculo",
+                    "displayName": "Vínculo"
+                  },
+                  {
+                    "fieldName": "temporario",
+                    "displayName": "Temporário"
+                  },
+                  {
+                    "fieldName": "rotas",
+                    "displayName": "Rotas",
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 0
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "entregas",
+                    "displayName": "Entregas",
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 0
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "pct_no_prazo",
+                    "displayName": "% no prazo",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "pct_insucesso",
+                    "displayName": "% insucesso",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "baixas_suspeitas",
+                    "displayName": "Baixas suspeitas",
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 0
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "tickets_sac",
+                    "displayName": "Tickets SAC",
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 0
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "sla_sob_suspeita",
+                    "displayName": "🔍 SLA sob suspeita"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Desempenho por motorista no período",
+                "showDescription": true,
+                "description": "Do pior para o melhor % no prazo"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 12,
+            "height": 10
+          }
+        }
+      ]
+    },
+    {
+      "name": "parceiras_custo",
+      "displayName": "Parceiras e custo",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "titulo_parceiras",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Quanto custa entregar, e as parceiras cumprem o contrato?\n",
+                "\n",
+                "SLA contratual: da coleta ao prazo por UF do contrato em PDF. Metas: TransRápido 92% e Via Sul 95%."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_fatura_bruta",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpis_parceiras",
+                  "fields": [
+                    {
+                      "name": "fatura_bruta",
+                      "expression": "`fatura_bruta`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "fatura_bruta",
+                  "displayName": "Fatura bruta das parceiras",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "BRL",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Fatura bruta das parceiras"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_multa",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpis_parceiras",
+                  "fields": [
+                    {
+                      "name": "multa_por_atraso",
+                      "expression": "`multa_por_atraso`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "multa_por_atraso",
+                  "displayName": "Multa por atraso",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "BRL",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Multa por atraso"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_desconto",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpis_parceiras",
+                  "fields": [
+                    {
+                      "name": "desconto_sla",
+                      "expression": "`desconto_sla`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "desconto_sla",
+                  "displayName": "Desconto de SLA",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "BRL",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Desconto de SLA"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_fatura_liquida",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "kpis_parceiras",
+                  "fields": [
+                    {
+                      "name": "fatura_liquida",
+                      "expression": "`fatura_liquida`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "fatura_liquida",
+                  "displayName": "Fatura líquida",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "BRL",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Fatura líquida"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "sla_contratual_mes",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "sla_contratual_mes",
+                  "fields": [
+                    {
+                      "name": "mes",
+                      "expression": "`mes`"
+                    },
+                    {
+                      "name": "transportadora",
+                      "expression": "`transportadora`"
+                    },
+                    {
+                      "name": "pct_no_prazo_contratual",
+                      "expression": "`pct_no_prazo_contratual`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "mes",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Mês"
+                },
+                "y": {
+                  "fieldName": "pct_no_prazo_contratual",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "% no prazo contratual",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "transportadora",
+                  "displayName": "Parceira",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "TransRápido",
+                        "color": "#0E5E6F"
+                      },
+                      {
+                        "value": "Via Sul",
+                        "color": "#4FD1C5"
+                      }
+                    ]
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "% no prazo contratual por mês",
+                "showDescription": true,
+                "description": "Meta TransRápido 92% · meta Via Sul 95%"
+              },
+              "annotations": [
+                {
+                  "type": "horizontal-line",
+                  "encodings": {
+                    "y": {
+                      "dataValue": "0.92",
+                      "dataType": "DOUBLE"
+                    },
+                    "label": {
+                      "value": "meta TransRápido 92%"
+                    },
+                    "color": {
+                      "value": "#0E5E6F"
+                    }
+                  }
+                },
+                {
+                  "type": "horizontal-line",
+                  "encodings": {
+                    "y": {
+                      "dataValue": "0.95",
+                      "dataType": "DOUBLE"
+                    },
+                    "label": {
+                      "value": "meta Via Sul 95%"
+                    },
+                    "color": {
+                      "value": "#4FD1C5"
+                    }
+                  }
+                }
+              ],
+              "mark": {
+                "layout": "group"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 6,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "custo_categoria_unidade",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "custo_categoria_unidade",
+                  "fields": [
+                    {
+                      "name": "unidade",
+                      "expression": "`unidade`"
+                    },
+                    {
+                      "name": "categoria",
+                      "expression": "`categoria`"
+                    },
+                    {
+                      "name": "custo",
+                      "expression": "`custo`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "unidade",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Unidade"
+                },
+                "y": {
+                  "fieldName": "custo",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Custo",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "BRL",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "categoria",
+                  "displayName": "Categoria",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "combustível",
+                        "color": "#00B37E"
+                      },
+                      {
+                        "value": "agregado",
+                        "color": "#0E5E6F"
+                      },
+                      {
+                        "value": "pedágio",
+                        "color": "#4FD1C5"
+                      },
+                      {
+                        "value": "folha",
+                        "color": "#F4B942"
+                      },
+                      {
+                        "value": "manutenção",
+                        "color": "#93A89F"
+                      },
+                      {
+                        "value": "transportadora",
+                        "color": "#7FD8B5"
+                      }
+                    ]
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Custo por categoria e unidade",
+                "showDescription": true,
+                "description": "Agosto a novembro, sem o aluguel do CD"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 5,
+            "width": 6,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "multa_parceira",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "multa_parceira",
+                  "fields": [
+                    {
+                      "name": "transportadora",
+                      "expression": "`transportadora`"
+                    },
+                    {
+                      "name": "mes",
+                      "expression": "`mes`"
+                    },
+                    {
+                      "name": "entregas",
+                      "expression": "`entregas`"
+                    },
+                    {
+                      "name": "pct_no_prazo_contratual",
+                      "expression": "`pct_no_prazo_contratual`"
+                    },
+                    {
+                      "name": "meta",
+                      "expression": "`meta`"
+                    },
+                    {
+                      "name": "multa_por_atraso",
+                      "expression": "`multa_por_atraso`"
+                    },
+                    {
+                      "name": "desconto_sla",
+                      "expression": "`desconto_sla`"
+                    },
+                    {
+                      "name": "fatura_bruta",
+                      "expression": "`fatura_bruta`"
+                    },
+                    {
+                      "name": "fatura_liquida",
+                      "expression": "`fatura_liquida`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "transportadora",
+                    "displayName": "Parceira"
+                  },
+                  {
+                    "fieldName": "mes",
+                    "displayName": "Mês"
+                  },
+                  {
+                    "fieldName": "entregas",
+                    "displayName": "Entregas",
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 0
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "pct_no_prazo_contratual",
+                    "displayName": "% contratual",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "meta",
+                    "displayName": "Meta",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "multa_por_atraso",
+                    "displayName": "Multa",
+                    "format": {
+                      "type": "number-currency",
+                      "currencyCode": "BRL",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "desconto_sla",
+                    "displayName": "Desconto",
+                    "format": {
+                      "type": "number-currency",
+                      "currencyCode": "BRL",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "fatura_bruta",
+                    "displayName": "Fatura bruta",
+                    "format": {
+                      "type": "number-currency",
+                      "currencyCode": "BRL",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "fatura_liquida",
+                    "displayName": "Fatura líquida",
+                    "format": {
+                      "type": "number-currency",
+                      "currencyCode": "BRL",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    }
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Multa contratual por parceira e mês",
+                "showDescription": true,
+                "description": "Novembro tem só a fatura da última semana de outubro (competência 01/11)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 13,
+            "width": 12,
+            "height": 7
+          }
+        }
+      ]
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {
+        "light": "#F4F8F6",
+        "dark": "#0F1714"
+      },
+      "widgetBackgroundColor": {
+        "light": "#FFFFFF",
+        "dark": "#18241F"
+      },
+      "widgetBorderColor": {
+        "light": "#FFFFFF",
+        "dark": "#18241F"
+      },
+      "fontColor": {
+        "light": "#0F1714",
+        "dark": "#E6F2EC"
+      },
+      "selectionColor": {
+        "light": "#00B37E",
+        "dark": "#00B37E"
+      },
+      "visualizationColors": [
+        "#00B37E",
+        "#0E5E6F",
+        "#4FD1C5",
+        "#F4B942",
+        "#93A89F",
+        "#7FD8B5",
+        "#F25C54"
+      ],
+      "widgetHeaderAlignment": "LEFT",
+      "widgetCornerRadius": 10
+    }
+  }
+}

@@ -1,0 +1,46 @@
+bundle:
+  name: torre-novarota
+
+variables:
+  sql_warehouse_id:
+    description: SQL Warehouse ID
+  genie_space_id:
+    description: id do Genie "NovaRota · Diretoria", criado pelo bundle da raiz
+  genie_space_name:
+    description: título do Genie da diretoria
+
+resources:
+  apps:
+    app:
+      name: "torre-novarota"
+      description: "NovaRota · Torre de Controle"
+      source_code_path: ./
+
+      # Start the app automatically on deploy.
+      lifecycle:
+        started: true
+      user_api_scopes:
+        - dashboards.genie
+
+      # The resources which this app has access to.
+      resources:
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${var.sql_warehouse_id}
+            permission: CAN_USE
+        - name: genie-space
+          genie_space:
+            name: ${var.genie_space_name}
+            space_id: ${var.genie_space_id}
+            permission: CAN_RUN
+
+targets:
+  default:
+    default: true
+    workspace:
+      host: https://dbc-477f10d1-94b3.cloud.databricks.com
+
+    variables:
+      sql_warehouse_id: c7d59a6e2b3b3672
+      genie_space_id: 01f1e55f8c301f9b85156e75a87ac868
+      genie_space_name: "NovaRota · Diretoria"

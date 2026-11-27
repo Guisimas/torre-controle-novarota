@@ -1,0 +1,247 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1130" viewBox="0 0 1680 1130">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#9AA5B1"/></marker></defs>
+<rect width="1680" height="1130" fill="#FFFFFF"/>
+<text x="40" y="44" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="22" font-weight="700" fill="#1F2933">lakehouse_novarota · lineage do pipeline</text>
+<text x="40" y="68" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#616E7C">Databricks · Delta Lake · arquitetura medalhão</text>
+<rect x="26" y="84" width="258" height="996" rx="12" fill="#FBF4EC"/>
+<text x="42" y="110" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1.5" fill="#B0703C">BRONZE<tspan font-weight="400" letter-spacing="0" fill="#6B3E17" dx="8">dados brutos</tspan></text>
+<rect x="316" y="84" width="798" height="996" rx="12" fill="#F3F5F8"/>
+<text x="332" y="110" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1.5" fill="#7D8A99">SILVER<tspan font-weight="400" letter-spacing="0" fill="#3B4652" dx="8">limpo e integrado</tspan></text>
+<rect x="1126" y="84" width="528" height="996" rx="12" fill="#FEF8E1"/>
+<text x="1142" y="110" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1.5" fill="#D4A20B">GOLD<tspan font-weight="400" letter-spacing="0" fill="#6E5200" dx="8">pronto para análise</tspan></text>
+<path d="M270,156.0 C568.5,156.0 568.5,156.0 867,156.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M270,222.0 C310,222.0 287,222.0 327,222.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M270,288.0 C310,288.0 287,288.0 327,288.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M270,354.0 C433.5,354.0 433.5,354.0 597,354.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M270,486.0 C310,486.0 287,486.0 327,486.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M270,552.0 C310,552.0 287,552.0 327,552.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M270,618.0 C310,618.0 287,618.0 327,618.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M270,750.0 C310,750.0 287,750.0 327,750.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M270,849.0 C310,849.0 287,816.0 327,816.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M270,849.0 C310,849.0 287,882.0 327,882.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M270,948.0 C310,948.0 287,948.0 327,948.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M270,1014.0 C310,1014.0 287,1014.0 327,1014.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M560,222.0 C600,222.0 557,354.0 597,354.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M560,288.0 C600,288.0 557,354.0 597,354.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M560,288.0 C713.5,288.0 713.5,156.0 867,156.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M560,222.0 C713.5,222.0 713.5,301.20000000000005 867,301.20000000000005" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M830,354.0 C870,354.0 827,301.20000000000005 867,301.20000000000005" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M830,552.0 C870,552.0 827,301.20000000000005 867,301.20000000000005" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M560,486.0 C600,486.0 557,552.0 597,552.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M560,552.0 C600,552.0 557,552.0 597,552.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M560,618.0 C600,618.0 557,552.0 597,552.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M830,354.0 C870,354.0 827,420.0 867,420.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M1100,156.0 C1140,156.0 1097,222.0 1137,222.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M1100,222.0 C1140,222.0 1097,222.0 1137,222.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M1100,301.20000000000005 C1140,301.20000000000005 1097,222.0 1137,222.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M1100,420.0 C1140,420.0 1097,222.0 1137,222.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M1100,301.20000000000005 C1140,301.20000000000005 1097,591.5999999999999 1137,591.5999999999999" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M1100,420.0 C1140,420.0 1097,591.5999999999999 1137,591.5999999999999" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M1100,492.59999999999997 C1140,492.59999999999997 1097,591.5999999999999 1137,591.5999999999999" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M830,552.0 C983.5,552.0 983.5,591.5999999999999 1137,591.5999999999999" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M1370,222.0 C1410,222.0 1367,354.0 1407,354.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M1100,301.20000000000005 C1253.5,301.20000000000005 1253.5,354.0 1407,354.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M830,354.0 C1118.5,354.0 1118.5,354.0 1407,354.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M1370,591.5999999999999 C1410,591.5999999999999 1367,354.0 1407,354.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M560,750.0 C983.5,750.0 983.5,816.0 1407,816.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M560,882.0 C983.5,882.0 983.5,816.0 1407,816.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M560,948.0 C983.5,948.0 983.5,816.0 1407,816.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M560,816.0 C983.5,816.0 983.5,816.0 1407,816.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M560,1014.0 C983.5,1014.0 983.5,816.0 1407,816.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M830,552.0 C1118.5,552.0 1118.5,816.0 1407,816.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M1100,301.20000000000005 C1253.5,301.20000000000005 1253.5,816.0 1407,816.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<path d="M1370,591.5999999999999 C1410,591.5999999999999 1367,816.0 1407,816.0" fill="none" stroke="#B6BEC8" stroke-width="1.4" marker-end="url(#arr)"/>
+<g>
+<rect x="40" y="130" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#D3D9E0" stroke-width="1"/>
+<rect x="40" y="138" width="4" height="36" rx="2" fill="#B0703C"/>
+<text x="56" y="152" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" font-weight="600" fill="#1F2933">bronze.lancamentos</text>
+<text x="56" y="170" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#7B8794">Delta table</text>
+</g>
+<g>
+<rect x="40" y="196" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#D3D9E0" stroke-width="1"/>
+<rect x="40" y="204" width="4" height="36" rx="2" fill="#B0703C"/>
+<text x="56" y="218" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" font-weight="600" fill="#1F2933">bronze.clientes</text>
+<text x="56" y="236" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#7B8794">Delta table</text>
+</g>
+<g>
+<rect x="40" y="262" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#D3D9E0" stroke-width="1"/>
+<rect x="40" y="270" width="4" height="36" rx="2" fill="#B0703C"/>
+<text x="56" y="284" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12.5" font-weight="600" fill="#1F2933">bronze.centros_distribuicao</text>
+<text x="56" y="302" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#7B8794">Delta table</text>
+</g>
+<g>
+<rect x="40" y="328" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#D3D9E0" stroke-width="1"/>
+<rect x="40" y="336" width="4" height="36" rx="2" fill="#B0703C"/>
+<text x="56" y="350" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" font-weight="600" fill="#1F2933">bronze.pedidos</text>
+<text x="56" y="368" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#7B8794">Delta table</text>
+</g>
+<g>
+<rect x="40" y="460" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#D3D9E0" stroke-width="1"/>
+<rect x="40" y="468" width="4" height="36" rx="2" fill="#B0703C"/>
+<text x="56" y="482" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" font-weight="600" fill="#1F2933">bronze.tracking</text>
+<text x="56" y="500" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#7B8794">Delta table</text>
+</g>
+<g>
+<rect x="40" y="526" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#D3D9E0" stroke-width="1"/>
+<rect x="40" y="534" width="4" height="36" rx="2" fill="#B0703C"/>
+<text x="56" y="548" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" font-weight="600" fill="#1F2933">bronze.transrapido</text>
+<text x="56" y="566" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#7B8794">Delta table</text>
+</g>
+<g>
+<rect x="40" y="592" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#D3D9E0" stroke-width="1"/>
+<rect x="40" y="600" width="4" height="36" rx="2" fill="#B0703C"/>
+<text x="56" y="614" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" font-weight="600" fill="#1F2933">bronze.viasul</text>
+<text x="56" y="632" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#7B8794">Delta table</text>
+</g>
+<g>
+<rect x="40" y="724" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#D3D9E0" stroke-width="1"/>
+<rect x="40" y="732" width="4" height="36" rx="2" fill="#B0703C"/>
+<text x="56" y="746" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" font-weight="600" fill="#1F2933">bronze.sac_tickets</text>
+<text x="56" y="764" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#7B8794">Delta table</text>
+</g>
+<g>
+<rect x="40" y="823.0" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#D3D9E0" stroke-width="1"/>
+<rect x="40" y="831.0" width="4" height="36" rx="2" fill="#B0703C"/>
+<text x="56" y="845.0" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" font-weight="600" fill="#1F2933">bronze.rotas</text>
+<text x="56" y="863.0" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#7B8794">Delta table</text>
+</g>
+<g>
+<rect x="40" y="922" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#D3D9E0" stroke-width="1"/>
+<rect x="40" y="930" width="4" height="36" rx="2" fill="#B0703C"/>
+<text x="56" y="944" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" font-weight="600" fill="#1F2933">bronze.motoristas</text>
+<text x="56" y="962" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#7B8794">Delta table</text>
+</g>
+<g>
+<rect x="40" y="988" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#D3D9E0" stroke-width="1"/>
+<rect x="40" y="996" width="4" height="36" rx="2" fill="#B0703C"/>
+<text x="56" y="1010" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" font-weight="600" fill="#1F2933">bronze.veiculos</text>
+<text x="56" y="1028" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#7B8794">Delta table</text>
+</g>
+<g>
+<rect x="330" y="196" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#D3D9E0" stroke-width="1"/>
+<rect x="330" y="204" width="4" height="36" rx="2" fill="#7D8A99"/>
+<text x="346" y="218" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" font-weight="600" fill="#1F2933">clientes</text>
+<text x="346" y="236" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#7B8794">materialized view · 15K linhas</text>
+</g>
+<g>
+<rect x="330" y="262" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#D3D9E0" stroke-width="1"/>
+<rect x="330" y="270" width="4" height="36" rx="2" fill="#7D8A99"/>
+<text x="346" y="284" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" font-weight="600" fill="#1F2933">centros_distribuicao</text>
+<text x="346" y="302" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#7B8794">materialized view · 5 linhas</text>
+</g>
+<g>
+<rect x="330" y="460" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#D3D9E0" stroke-width="1" stroke-dasharray="5 3"/>
+<rect x="330" y="468" width="4" height="36" rx="2" fill="#7D8A99"/>
+<text x="346" y="482" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" font-weight="600" fill="#1F2933">eventos_tracking</text>
+<text x="346" y="500" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#7B8794">view</text>
+</g>
+<g>
+<rect x="330" y="526" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#D3D9E0" stroke-width="1" stroke-dasharray="5 3"/>
+<rect x="330" y="534" width="4" height="36" rx="2" fill="#7D8A99"/>
+<text x="346" y="548" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" font-weight="600" fill="#1F2933">eventos_transrapido</text>
+<text x="346" y="566" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#7B8794">view</text>
+</g>
+<g>
+<rect x="330" y="592" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#D3D9E0" stroke-width="1" stroke-dasharray="5 3"/>
+<rect x="330" y="600" width="4" height="36" rx="2" fill="#7D8A99"/>
+<text x="346" y="614" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" font-weight="600" fill="#1F2933">eventos_viasul</text>
+<text x="346" y="632" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#7B8794">view</text>
+</g>
+<g>
+<rect x="330" y="724" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#D3D9E0" stroke-width="1"/>
+<rect x="330" y="732" width="4" height="36" rx="2" fill="#7D8A99"/>
+<text x="346" y="746" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" font-weight="600" fill="#1F2933">sac_tickets</text>
+<text x="346" y="764" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#7B8794">materialized view · 3.9K linhas</text>
+</g>
+<g>
+<rect x="330" y="790" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#D3D9E0" stroke-width="1"/>
+<rect x="330" y="798" width="4" height="36" rx="2" fill="#7D8A99"/>
+<text x="346" y="812" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" font-weight="600" fill="#1F2933">rotas</text>
+<text x="346" y="830" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#7B8794">materialized view · 1.9K linhas</text>
+</g>
+<g>
+<rect x="330" y="856" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#D3D9E0" stroke-width="1"/>
+<rect x="330" y="864" width="4" height="36" rx="2" fill="#7D8A99"/>
+<text x="346" y="878" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" font-weight="600" fill="#1F2933">rota_paradas</text>
+<text x="346" y="896" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#7B8794">materialized view · 45K linhas</text>
+</g>
+<g>
+<rect x="330" y="922" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#D3D9E0" stroke-width="1"/>
+<rect x="330" y="930" width="4" height="36" rx="2" fill="#7D8A99"/>
+<text x="346" y="944" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" font-weight="600" fill="#1F2933">motoristas</text>
+<text x="346" y="962" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#7B8794">materialized view · 33 linhas</text>
+</g>
+<g>
+<rect x="330" y="988" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#D3D9E0" stroke-width="1"/>
+<rect x="330" y="996" width="4" height="36" rx="2" fill="#7D8A99"/>
+<text x="346" y="1010" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" font-weight="600" fill="#1F2933">veiculos</text>
+<text x="346" y="1028" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#7B8794">materialized view · 37 linhas</text>
+</g>
+<g>
+<rect x="600" y="328" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#D3D9E0" stroke-width="1"/>
+<rect x="600" y="336" width="4" height="36" rx="2" fill="#7D8A99"/>
+<text x="616" y="350" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" font-weight="600" fill="#1F2933">pedidos</text>
+<text x="616" y="368" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#7B8794">materialized view · 72K linhas</text>
+</g>
+<g>
+<rect x="600" y="526" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#D3D9E0" stroke-width="1"/>
+<rect x="600" y="534" width="4" height="36" rx="2" fill="#7D8A99"/>
+<text x="616" y="548" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" font-weight="600" fill="#1F2933">eventos_entrega</text>
+<text x="616" y="566" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#7B8794">materialized view · 324K linhas</text>
+</g>
+<g>
+<rect x="870" y="130" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#D3D9E0" stroke-width="1"/>
+<rect x="870" y="138" width="4" height="36" rx="2" fill="#7D8A99"/>
+<text x="886" y="152" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" font-weight="600" fill="#1F2933">lancamentos_custo</text>
+<text x="886" y="170" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#7B8794">materialized view · 2.4K linhas</text>
+</g>
+<g>
+<rect x="870" y="196" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#D3D9E0" stroke-width="1" stroke-dasharray="5 3"/>
+<rect x="870" y="204" width="4" height="36" rx="2" fill="#7D8A99"/>
+<text x="886" y="218" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" font-weight="600" fill="#1F2933">meses_do_periodo</text>
+<text x="886" y="236" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#7B8794">view</text>
+</g>
+<g>
+<rect x="870" y="275.20000000000005" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#D3D9E0" stroke-width="1"/>
+<rect x="870" y="283.20000000000005" width="4" height="36" rx="2" fill="#7D8A99"/>
+<text x="886" y="297.20000000000005" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" font-weight="600" fill="#1F2933">entregas</text>
+<text x="886" y="315.20000000000005" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#7B8794">materialized view · 69K linhas</text>
+</g>
+<g>
+<rect x="870" y="394" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#D3D9E0" stroke-width="1" stroke-dasharray="5 3"/>
+<rect x="870" y="402" width="4" height="36" rx="2" fill="#7D8A99"/>
+<text x="886" y="416" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" font-weight="600" fill="#1F2933">unidades_de_entrega</text>
+<text x="886" y="434" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#7B8794">view</text>
+</g>
+<g>
+<rect x="870" y="466.59999999999997" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#D3D9E0" stroke-width="1" stroke-dasharray="5 3"/>
+<rect x="870" y="474.59999999999997" width="4" height="36" rx="2" fill="#7D8A99"/>
+<text x="886" y="488.59999999999997" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" font-weight="600" fill="#1F2933">semanas_do_periodo</text>
+<text x="886" y="506.59999999999997" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#7B8794">view</text>
+</g>
+<g>
+<rect x="1140" y="196" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#D3D9E0" stroke-width="1"/>
+<rect x="1140" y="204" width="4" height="36" rx="2" fill="#D4A20B"/>
+<text x="1156" y="218" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" font-weight="600" fill="#1F2933">fato_custo_mes</text>
+<text x="1156" y="236" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#7B8794">materialized view · 28 linhas</text>
+</g>
+<g>
+<rect x="1140" y="565.5999999999999" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#D3D9E0" stroke-width="1"/>
+<rect x="1140" y="573.5999999999999" width="4" height="36" rx="2" fill="#D4A20B"/>
+<text x="1156" y="587.5999999999999" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" font-weight="600" fill="#1F2933">fato_unidade_semana</text>
+<text x="1156" y="605.5999999999999" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#7B8794">materialized view · 98 linhas</text>
+</g>
+<g>
+<rect x="1410" y="328" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#D3D9E0" stroke-width="1"/>
+<rect x="1410" y="336" width="4" height="36" rx="2" fill="#D4A20B"/>
+<text x="1426" y="350" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" font-weight="600" fill="#1F2933">unidade_situacao_atual</text>
+<text x="1426" y="368" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#7B8794">materialized view · 7 linhas</text>
+</g>
+<g>
+<rect x="1410" y="790" width="230" height="52" rx="8" fill="#FFFFFF" stroke="#D3D9E0" stroke-width="1"/>
+<rect x="1410" y="798" width="4" height="36" rx="2" fill="#D4A20B"/>
+<text x="1426" y="812" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" font-weight="600" fill="#1F2933">motorista_semana</text>
+<text x="1426" y="830" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#7B8794">materialized view · 357 linhas</text>
+</g>
+<text x="40" y="1108" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#616E7C">Borda contínua = tabela / materialized view   ·   Borda tracejada = view   ·   Contagens do último run</text>
+</svg>

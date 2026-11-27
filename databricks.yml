@@ -1,0 +1,41 @@
+# This is a Declarative Automation Bundle definition for lakehousenovarota.
+# See https://docs.databricks.com/dev-tools/bundles/index.html for documentation.
+bundle:
+  name: lakehousenovarota
+  uuid: baa912a2-2701-4ef9-86dc-2fc9a0f4ff08
+
+include:
+  - resources/*.yml
+
+sync:
+  exclude:
+    - "torre-novarota/**"
+
+variables:
+  catalog:
+    description: Catálogo do lakehouse da NovaRota
+    default: lakehouse_novarota
+  warehouse_id:
+    description: SQL warehouse da conferência da bronze
+    default: c7d59a6e2b3b3672
+  s3_access_key_id:
+    description: chave do data lake (o valor fica fora do Git)
+  s3_secret_access_key:
+    description: chave do data lake (o valor fica fora do Git)
+
+targets:
+  dev:
+    default: true
+    presets:
+      trigger_pause_status: PAUSED
+    workspace:
+      host: https://dbc-477f10d1-94b3.cloud.databricks.com?w=7474652875819677
+  prod:
+    mode: production
+    workspace:
+      host: https://dbc-477f10d1-94b3.cloud.databricks.com?w=7474652875819677
+      # We explicitly deploy to /Workspace/Users/guilherme.simas78@gmail.com to make sure we only have a single copy.
+      root_path: /Workspace/Users/guilherme.simas78@gmail.com/.bundle/${bundle.name}/${bundle.target}
+    permissions:
+      - user_name: guilherme.simas78@gmail.com
+        level: CAN_MANAGE

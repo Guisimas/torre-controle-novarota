@@ -1,0 +1,102 @@
+[
+  {
+    "pergunta": "Qual o percentual de entregas no prazo no período?",
+    "resposta_esperada": "91,76% (67.049 entregas, de 01/08 a 31/10/2026)",
+    "sql_referencia": "SELECT ROUND(count_if(no_prazo) * 100.0 / count(*), 2) AS pct_no_prazo FROM lakehouse_novarota.silver.entregas WHERE status_entrega = 'entregue'"
+  },
+  {
+    "pergunta": "Quantas entregas foram feitas no período?",
+    "resposta_esperada": "67.049",
+    "sql_referencia": "SELECT count(*) AS entregas FROM lakehouse_novarota.silver.entregas WHERE status_entrega = 'entregue'"
+  },
+  {
+    "pergunta": "Qual unidade tem o pior percentual de entregas no prazo?",
+    "resposta_esperada": "TransRápido, com 85,39% (o CD01 vem logo depois, com 86,55%)",
+    "sql_referencia": "SELECT pct_no_prazo FROM lakehouse_novarota.gold.unidade_situacao_atual ORDER BY pct_no_prazo LIMIT 1"
+  },
+  {
+    "pergunta": "Qual o percentual no prazo do CD01?",
+    "resposta_esperada": "86,55%",
+    "sql_referencia": "SELECT pct_no_prazo FROM lakehouse_novarota.gold.unidade_situacao_atual WHERE unidade = 'CD01'"
+  },
+  {
+    "pergunta": "Qual o percentual no prazo da Via Sul?",
+    "resposta_esperada": "97,39%",
+    "sql_referencia": "SELECT pct_no_prazo FROM lakehouse_novarota.gold.unidade_situacao_atual WHERE unidade = 'viasul'"
+  },
+  {
+    "pergunta": "Como o SLA evoluiu mês a mês?",
+    "resposta_esperada": "agosto 95,59%, setembro 95,92%, outubro 85,55% (queda no pico do Dia das Crianças)",
+    "sql_referencia": "SELECT ROUND(count_if(no_prazo) * 100.0 / count(*), 2) AS pct_no_prazo FROM lakehouse_novarota.silver.entregas WHERE status_entrega = 'entregue' GROUP BY trunc(to_date(entregue_em), 'MM')"
+  },
+  {
+    "pergunta": "Qual região atrasa mais?",
+    "resposta_esperada": "Norte, com 77,27% no prazo",
+    "sql_referencia": "SELECT ROUND(count_if(no_prazo) * 100.0 / count(*), 2) AS pct_no_prazo FROM lakehouse_novarota.silver.entregas WHERE status_entrega = 'entregue' GROUP BY regiao ORDER BY pct_no_prazo LIMIT 1"
+  },
+  {
+    "pergunta": "Qual o custo por entrega do CD01?",
+    "resposta_esperada": "R$ 11,11",
+    "sql_referencia": "SELECT custo_por_entrega FROM lakehouse_novarota.gold.unidade_situacao_atual WHERE unidade = 'CD01'"
+  },
+  {
+    "pergunta": "Qual CD de frota própria tem o maior custo por entrega?",
+    "resposta_esperada": "CD05, R$ 22,70",
+    "sql_referencia": "SELECT custo_por_entrega FROM lakehouse_novarota.gold.unidade_situacao_atual WHERE tipo_unidade = 'frota_propria' ORDER BY custo_por_entrega DESC LIMIT 1"
+  },
+  {
+    "pergunta": "Qual o custo por entrega da TransRápido?",
+    "resposta_esperada": "R$ 21,86 (fatura bruta de R$ 181.755,50 ÷ 8.316 entregas, sem multa)",
+    "sql_referencia": "SELECT custo_por_entrega FROM lakehouse_novarota.gold.unidade_situacao_atual WHERE unidade = 'transrapido'"
+  },
+  {
+    "pergunta": "Quanto a TransRápido deve de multa por atraso?",
+    "resposta_esperada": "R$ 9.224,95 no período",
+    "sql_referencia": "SELECT SUM(multa_por_atraso) FROM lakehouse_novarota.gold.multa_parceira_mes WHERE transportadora = 'transrapido'"
+  },
+  {
+    "pergunta": "A Via Sul cumpriu a meta contratual em setembro?",
+    "resposta_esperada": "Não: 94,31% contra a meta de 95%, então tem desconto de 3% na fatura do mês",
+    "sql_referencia": "SELECT pct_no_prazo_contratual FROM lakehouse_novarota.gold.multa_parceira_mes WHERE transportadora = 'viasul' AND mes = DATE'2026-09-01'"
+  },
+  {
+    "pergunta": "Qual o desconto total de SLA da Via Sul?",
+    "resposta_esperada": "R$ 5.067,80 (setembro e outubro)",
+    "sql_referencia": "SELECT SUM(desconto_sla) FROM lakehouse_novarota.gold.multa_parceira_mes WHERE transportadora = 'viasul'"
+  },
+  {
+    "pergunta": "Tem motorista dando baixa sem entregar?",
+    "resposta_esperada": "Sim: MOT-0003 (CD01) e MOT-0030 (CD05) concentram as baixas suspeitas (GPS a mais de 1 km do cliente)",
+    "sql_referencia": "SELECT motorista_id FROM lakehouse_novarota.gold.motorista_semana GROUP BY motorista_id HAVING SUM(baixas_suspeitas) > 0"
+  },
+  {
+    "pergunta": "Qual a taxa de cancelamento de pedidos?",
+    "resposta_esperada": "3,79% (2.719 de 71.757 pedidos)",
+    "sql_referencia": "SELECT ROUND(count_if(status = 'cancelado') * 100.0 / count(*), 2) FROM lakehouse_novarota.silver.pedidos"
+  },
+  {
+    "pergunta": "Qual o principal motivo de cancelamento?",
+    "resposta_esperada": "Pagamento não aprovado (940 pedidos)",
+    "sql_referencia": "SELECT count(*) AS pedidos FROM lakehouse_novarota.silver.pedidos WHERE status = 'cancelado' GROUP BY motivo_cancelamento ORDER BY pedidos DESC LIMIT 1"
+  },
+  {
+    "pergunta": "Quantos pedidos foram cancelados por atraso na entrega?",
+    "resposta_esperada": "356",
+    "sql_referencia": "SELECT count(*) FROM lakehouse_novarota.silver.pedidos WHERE status = 'cancelado' AND motivo_cancelamento = 'Atraso na entrega'"
+  },
+  {
+    "pergunta": "Qual o tempo médio até a entrega na TransRápido?",
+    "resposta_esperada": "cerca de 136 horas (5,7 dias) entre o pedido e a entrega",
+    "sql_referencia": "SELECT ROUND(AVG(horas_ate_entrega), 2) FROM lakehouse_novarota.silver.entregas WHERE status_entrega = 'entregue' AND transportadora = 'transrapido'"
+  },
+  {
+    "pergunta": "Quantas entregas a frota própria fez?",
+    "resposta_esperada": "41.664",
+    "sql_referencia": "SELECT count(*) FROM lakehouse_novarota.silver.entregas WHERE status_entrega = 'entregue' AND transportadora = 'propria'"
+  },
+  {
+    "pergunta": "Frota própria ou parceiras: quem entrega mais no prazo?",
+    "resposta_esperada": "As parceiras juntas: 93,46%, contra 90,72% da frota própria (mas a TransRápido sozinha fica em 85,39%)",
+    "sql_referencia": "SELECT ROUND(count_if(no_prazo) * 100.0 / count(*), 2) AS pct_no_prazo FROM lakehouse_novarota.silver.entregas WHERE status_entrega = 'entregue' GROUP BY transportadora = 'propria'"
+  }
+]

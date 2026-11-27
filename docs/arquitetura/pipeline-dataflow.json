@@ -1,0 +1,424 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Pipeline de dados · Torre de Controle NovaRota",
+    "output": "docs/arquitetura/pipeline-dataflow.html",
+    "locale": "pt-BR",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "grid",
+    "cols": 7,
+    "cellW": 112,
+    "cellH": 56,
+    "gapX": 80,
+    "gapY": 80,
+    "origin": [
+      40,
+      120
+    ]
+  },
+  "components": [
+    {
+      "id": "g-gestao",
+      "type": "external",
+      "label": "Gestão",
+      "sublabel": "ERP · CRM · Finanças",
+      "icon": "briefcase",
+      "size": [
+        144,
+        52
+      ],
+      "explanation": "ERP (pedidos, CSV), CRM (clientes, Excel) e Financeiro (lançamentos de custo, CSV).",
+      "pos": [
+        40,
+        130
+      ]
+    },
+    {
+      "id": "g-logistica",
+      "type": "external",
+      "label": "Logística",
+      "sublabel": "Fleet · WMS · Roteiriz",
+      "icon": "flag",
+      "size": [
+        144,
+        52
+      ],
+      "explanation": "FleetOne (motoristas e veículos, JSON), WMS (centros de distribuição, XML) e RoteiriZ (rotas e paradas, XML).",
+      "pos": [
+        40,
+        194
+      ]
+    },
+    {
+      "id": "g-tracking",
+      "type": "external",
+      "label": "Rastreamento",
+      "sublabel": "Tracking",
+      "icon": "messagebus",
+      "size": [
+        144,
+        52
+      ],
+      "explanation": "Eventos de entrega com GPS, em JSON diário; o schema muda em 01/10.",
+      "pos": [
+        40,
+        258
+      ]
+    },
+    {
+      "id": "g-parceiras",
+      "type": "external",
+      "label": "Transportadoras",
+      "sublabel": "TransRápido · Via Sul",
+      "icon": "external",
+      "size": [
+        144,
+        52
+      ],
+      "explanation": "Ocorrências das parceiras: TransRápido (CSV latin-1, separador ;) e Via Sul (CSV).",
+      "pos": [
+        40,
+        322
+      ]
+    },
+    {
+      "id": "g-atendimento",
+      "type": "external",
+      "label": "SAC e documentos",
+      "sublabel": "tickets · PDFs",
+      "icon": "person",
+      "size": [
+        144,
+        52
+      ],
+      "explanation": "SAC (tickets, JSON), contratos das parceiras e comprovantes de entrega (PDF).",
+      "pos": [
+        40,
+        386
+      ]
+    },
+    {
+      "id": "bucket",
+      "type": "cloud",
+      "label": "Bucket S3",
+      "sublabel": "Data Lake",
+      "icon": "cloud",
+      "explanation": "Bucket S3 que recebe os arquivos dos 10 sistemas de origem, cada um na sua pasta (erp, crm, fleet, wms, planejamento, tracking, transportadoras, financeiro, sac, contratos e comprovantes). Período de 01/08 a 31/10/2026, extração em 01/11/2026.",
+      "pos": [
+        264,
+        191
+      ],
+      "size": [
+        132,
+        96
+      ]
+    },
+    {
+      "id": "bronze",
+      "type": "database",
+      "label": "Bronze",
+      "sublabel": "13 tabelas, texto",
+      "icon": "database",
+      "explanation": "Volume bronze.raw com os arquivos como vieram do bucket e 13 tabelas carregadas com read_files, tudo como texto: pedidos 72.905, tracking 228.138, Via Sul 60.710, TransRápido 36.004, clientes 19.996 etc.",
+      "pos": [
+        486,
+        202
+      ],
+      "size": [
+        120,
+        74
+      ]
+    },
+    {
+      "id": "silver",
+      "type": "database",
+      "label": "Silver",
+      "sublabel": "11 MVs · SDP SQL",
+      "icon": "database",
+      "explanation": "Pipeline novarota_medalhao (Lakeflow SDP em SQL, serverless, timezone America/Sao_Paulo). Deduplica, padroniza formatos e vocabulários e gera pedidos, entregas, eventos_entrega, rotas, rota_paradas, clientes, motoristas, veiculos, centros_distribuicao, lancamentos_custo e sac_tickets.",
+      "pos": [
+        678,
+        202
+      ],
+      "size": [
+        120,
+        74
+      ]
+    },
+    {
+      "id": "gold",
+      "type": "database",
+      "label": "Gold",
+      "sublabel": "fatos, IA, métricas",
+      "icon": "database",
+      "explanation": "fato_unidade_semana, fato_custo_mes, unidade_situacao_atual e motorista_semana (farol e sla_sob_suspeita); gold de IA com ai_classify/ai_extract (sac_classificado, contratos e multa_parceira_mes); e as metric views mv_entregas, mv_custos e mv_unidades.",
+      "pos": [
+        870,
+        202
+      ],
+      "size": [
+        120,
+        74
+      ]
+    },
+    {
+      "id": "score",
+      "type": "backend",
+      "label": "Score de atraso",
+      "sublabel": "modelo no UC",
+      "icon": "backend",
+      "explanation": "Treina com as entregas realizadas, registra modelo_atraso_pedido no Unity Catalog e grava score_atraso_pedido para os pedidos em trânsito.",
+      "pos": [
+        870,
+        326
+      ]
+    },
+    {
+      "id": "conferencia",
+      "type": "security",
+      "label": "Conferência",
+      "sublabel": "contagens",
+      "icon": "security",
+      "pos": [
+        486,
+        326
+      ]
+    },
+    {
+      "id": "testes",
+      "type": "security",
+      "label": "Testes",
+      "sublabel": "11 de qualidade",
+      "icon": "security",
+      "pos": [
+        678,
+        326
+      ]
+    },
+    {
+      "id": "app",
+      "type": "frontend",
+      "label": "App Torre",
+      "sublabel": "Databricks App",
+      "icon": "frontend",
+      "pos": [
+        1060,
+        200
+      ],
+      "explanation": "Databricks App (AppKit) da torre de controle: lê a gold e a silver e usa o Genie Space para responder perguntas em linguagem natural."
+    },
+    {
+      "id": "dashboard",
+      "type": "frontend",
+      "label": "Dashboard",
+      "sublabel": "AI/BI Lakeview",
+      "icon": "frontend",
+      "pos": [
+        1060,
+        112
+      ]
+    },
+    {
+      "id": "genie",
+      "type": "frontend",
+      "label": "Genie",
+      "sublabel": "linguagem natural",
+      "icon": "person",
+      "pos": [
+        1060,
+        290
+      ]
+    },
+    {
+      "id": "lakeflow",
+      "type": "cloud",
+      "label": "Lakeflow Jobs",
+      "sublabel": "Orquestração",
+      "pos": [
+        258,
+        500
+      ],
+      "size": [
+        732,
+        56
+      ],
+      "explanation": "Job novarota_torre, toda segunda às 6h e uma execução por vez: ingestao_data_lake (notebook boto3 que baixa o bucket S3 para o volume e carrega a bronze) → conferencia_bronze → medalhao (pipeline novarota_medalhao) → testes_de_qualidade, sac_com_ia, contratos_com_ia e score_atraso em paralelo → metricas_governadas."
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Fontes de dados",
+      "wraps": [
+        "g-gestao",
+        "g-logistica",
+        "g-tracking",
+        "g-parceiras",
+        "g-atendimento"
+      ],
+      "pad": 16
+    },
+    {
+      "kind": "region",
+      "label": "Camada de ingestão",
+      "wraps": [
+        "bucket"
+      ],
+      "pad": 16
+    },
+    {
+      "kind": "region",
+      "label": "Databricks Data Lakehouse",
+      "wraps": [
+        "bronze",
+        "silver",
+        "gold",
+        "score",
+        "conferencia",
+        "testes",
+        "app",
+        "dashboard",
+        "genie"
+      ],
+      "pad": 44
+    },
+    {
+      "kind": "region",
+      "label": "Consumo",
+      "wraps": [
+        "app",
+        "dashboard",
+        "genie"
+      ],
+      "pad": 16
+    }
+  ],
+  "connections": [
+    {
+      "id": "s-g-gestao",
+      "from": "g-gestao",
+      "to": "bucket",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "s-g-logistica",
+      "from": "g-logistica",
+      "to": "bucket",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "s-g-tracking",
+      "from": "g-tracking",
+      "to": "bucket",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "s-g-parceiras",
+      "from": "g-parceiras",
+      "to": "bucket",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "s-g-atendimento",
+      "from": "g-atendimento",
+      "to": "bucket",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "f-ingestao",
+      "from": "bucket",
+      "to": "bronze",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f-limpeza",
+      "from": "bronze",
+      "to": "silver",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f-gold",
+      "from": "silver",
+      "to": "gold",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f-score",
+      "from": "silver",
+      "to": "score",
+      "variant": "dashed"
+    },
+    {
+      "id": "f-conf",
+      "from": "bronze",
+      "to": "conferencia"
+    },
+    {
+      "id": "f-testes",
+      "from": "silver",
+      "to": "testes"
+    },
+    {
+      "id": "f-app",
+      "from": "gold",
+      "to": "app"
+    },
+    {
+      "id": "f-dash",
+      "from": "gold",
+      "to": "dashboard"
+    },
+    {
+      "id": "f-genie",
+      "from": "gold",
+      "to": "genie"
+    },
+    {
+      "id": "f-risco",
+      "from": "score",
+      "to": "genie"
+    },
+    {
+      "id": "f-genie-app",
+      "from": "genie",
+      "to": "app"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Job novarota_torre",
+      "items": [
+        "Segunda 6h: ingestão (boto3) → conferência → pipeline medalhão",
+        "Depois do medalhão, em paralelo: testes, IA (SAC e contratos) e score de atraso",
+        "Metric views por último; uma execução por vez"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Regras que a silver garante",
+      "items": [
+        "Horário de Brasília; o hoje é 01/11/2026",
+        "Vocabulário único de eventos para tracking, TransRápido e Via Sul",
+        "Baixa suspeita: GPS da entrega a mais de 1 km do cliente"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "Leituras diretas da silver",
+      "items": [
+        "App, dashboard e Genie também leem silver.entregas",
+        "O app lê cadastros (CDs, motoristas, rotas) para ociosidade",
+        "Os testes cobrem silver e gold; a multa usa fato_custo_mes"
+      ]
+    }
+  ]
+}

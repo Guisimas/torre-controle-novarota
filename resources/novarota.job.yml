@@ -1,0 +1,104 @@
+# Torre de Controle Logística · NovaRota
+# O job recarrega a bronze, constrói a silver e a gold, confere a qualidade e aplica a IA ao que não
+# é tabela. Roda toda segunda-feira às 6h (America/Sao_Paulo); no dev, o preset o mantém pausado.
+# Uma execução por vez: duas simultâneas apagariam a bronze uma da outra.
+#   1. ingestao_data_lake   baixa os arquivos do bucket DataLakeNovaRota e carrega as 13 tabelas da bronze
+#   2. conferencia_bronze   confere a contagem das 13 tabelas da bronze com a geração dos dados
+#   3. medalhao             pipeline novarota_medalhao: 11 tabelas da silver e 4 da gold
+#   4. testes_de_qualidade  11 testes da silver e da gold (em paralelo com 5 e 6)
+#   5. sac_com_ia           classifica os chamados novos do SAC por regra, IA ou palavra-chave
+#   6. contratos_com_ia     lê os contratos em PDF e calcula a multa contratual das parceiras por mês
+#   7. score_atraso         treina o modelo de atraso, registra no Unity Catalog e pontua os pedidos em trânsito
+#   8. metricas_governadas  recria as três metric views da gold (depois de 4, 5, 6 e 7)
+resources:
+  jobs:
+    novarota_torre:
+      name: novarota_torre
+      schedule:
+        quartz_cron_expression: "0 0 6 ? * MON"
+        timezone_id: America/Sao_Paulo
+        pause_status: PAUSED
+      tasks:
+        - task_key: ingestao_data_lake
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            base_parameters:
+              AWS_ACCESS_KEY_ID: ${var.s3_access_key_id}
+              AWS_DEFAULT_REGION: us-east-1
+              AWS_SECRET_ACCESS_KEY: ${var.s3_secret_access_key}
+              S3_ENDPOINT: https://qwcbnpzmxkwjilmduirc.storage.supabase.co/storage/v1/s3
+            notebook_path: ../src/ingestao/IngestaoNovaRota.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+
+        - task_key: conferencia_bronze
+          depends_on:
+            - task_key: ingestao_data_lake
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/conferencia/00-conferencia-bronze.sql
+              source: WORKSPACE
+
+        - task_key: medalhao
+          depends_on:
+            - task_key: conferencia_bronze
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.novarota_medalhao.id}
+
+        - task_key: testes_de_qualidade
+          depends_on:
+            - task_key: medalhao
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/testes/testes.sql
+              source: WORKSPACE
+
+        - task_key: sac_com_ia
+          depends_on:
+            - task_key: medalhao
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/ia/sac_classificado.sql
+              source: WORKSPACE
+
+        - task_key: contratos_com_ia
+          depends_on:
+            - task_key: medalhao
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/ia/contratos.sql
+              source: WORKSPACE
+
+        - task_key: score_atraso
+          depends_on:
+            - task_key: medalhao
+          notebook_task:
+            notebook_path: ../src/ml/ScoreAtraso.ipynb
+            source: WORKSPACE
+
+        - task_key: metricas_governadas
+          depends_on:
+            - task_key: testes_de_qualidade
+            - task_key: sac_com_ia
+            - task_key: contratos_com_ia
+            - task_key: score_atraso
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/metricas/metricas.sql
+              source: WORKSPACE
+
+      email_notifications:
+        no_alert_for_skipped_runs: false
+      max_concurrent_runs: 1
+      performance_target: PERFORMANCE_OPTIMIZED
+      queue:
+        enabled: true
+      timeout_seconds: 0
+      webhook_notifications: {}

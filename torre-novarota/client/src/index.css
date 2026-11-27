@@ -1,0 +1,60 @@
+@import "@databricks/appkit-ui/styles.css";
+
+/* Paleta "Rota verde", a mesma do dashboard da torre de controle. O app é sempre escuro. */
+:root {
+  --radius: 0.625rem;
+
+  --rv-verde: #00b37e;
+  --rv-petroleo: #0e5e6f;
+  --rv-fundo: #0f1714;
+  --rv-cartao: #18241f;
+  --rv-texto: #e6f2ec;
+  --rv-texto-2: #93a89f;
+  --rv-critico: #f25c54;
+  --rv-atencao: #f4b942;
+  --rv-ok: #4fd1c5;
+
+  --background: var(--rv-fundo);
+  --foreground: var(--rv-texto);
+  --card: var(--rv-cartao);
+  --card-foreground: var(--rv-texto);
+  --popover: var(--rv-cartao);
+  --popover-foreground: var(--rv-texto);
+  --primary: var(--rv-verde);
+  --primary-foreground: #04120c;
+  --secondary: var(--rv-petroleo);
+  --secondary-foreground: var(--rv-texto);
+  --muted: #1f2e28;
+  --muted-foreground: var(--rv-texto-2);
+  --accent: #1f2e28;
+  --accent-foreground: var(--rv-texto);
+  --destructive: var(--rv-critico);
+  --destructive-foreground: #1a0605;
+  --success: var(--rv-ok);
+  --success-foreground: #04120c;
+  --warning: var(--rv-atencao);
+  --warning-foreground: #1a1303;
+  --border: #2a3b34;
+  --input: #2a3b34;
+  --ring: var(--rv-verde);
+  --chart-1: var(--rv-verde);
+  --chart-2: var(--rv-petroleo);
+  --chart-3: var(--rv-ok);
+  --chart-4: var(--rv-atencao);
+  --chart-5: var(--rv-texto-2);
+  --chart-axis-label: #93a89f;
+  --chart-axis-title: #e6f2ec;
+  --chart-grid: #2a3b34;
+  --chart-tooltip-bg: #18241f;
+
+  color-scheme: dark;
+}
+
+body {
+  background: var(--rv-fundo);
+  color: var(--rv-texto);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}

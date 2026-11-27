@@ -1,0 +1,8 @@
+resources:
+  dashboards:
+    dashboard_torre:
+      display_name: "NovaRota · Torre de Controle"
+      file_path: ./dashboard-torre.lvdash.json
+      dataset_catalog: ${var.catalog}
+      dataset_schema: gold
+      warehouse_id: ${var.warehouse_id}

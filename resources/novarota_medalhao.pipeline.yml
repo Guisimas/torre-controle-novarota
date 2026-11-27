@@ -1,0 +1,15 @@
+resources:
+  pipelines:
+    novarota_medalhao:
+      name: novarota_medalhao
+      catalog: ${var.catalog}
+      schema: silver
+      serverless: true
+      photon: true
+      configuration:
+        spark.sql.session.timeZone: America/Sao_Paulo
+      libraries:
+        - glob:
+            include: ../src/silver/**
+        - glob:
+            include: ../src/gold/**
