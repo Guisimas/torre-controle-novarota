@@ -275,11 +275,17 @@ pelo bundle:
 | **Motoristas** | Top 15 motoristas por baixas suspeitas e tickets do SAC, chamados por categoria e unidade, desempenho por motorista com a coluna SLA sob suspeita |
 | **Parceiras e custo** | Fatura bruta, multa por atraso, desconto de SLA e fatura líquida; SLA contratual por mês; custo por categoria e unidade |
 
-🎬 [Vídeo do dashboard, página Operação](docs/videos/dash_operacao.mp4)
+🎬 **Dashboard, página Operação**
 
-🎬 [Vídeo do dashboard, página Motoristas](docs/videos/dash_motorista.mp4)
+https://github.com/user-attachments/assets/3c56162f-5534-4464-88d8-6023ebf92643
 
-🎬 [Vídeo do dashboard, página Parceiras e custo](docs/videos/dash_parceiro.mp4)
+🎬 **Dashboard, página Motoristas**
+
+https://github.com/user-attachments/assets/54780db8-27da-40ef-bbc6-753819dd71ab
+
+🎬 **Dashboard, página Parceiras e custo**
+
+https://github.com/user-attachments/assets/5557d690-6449-427e-a05c-b3b875d9d17b
 
 **App** `torre-novarota` (Databricks Apps, AppKit + React):
 
@@ -289,17 +295,23 @@ pelo bundle:
 | **Simulador de realocação** | Leva um motorista de frota própria com a rota ociosa (abaixo de 60% de ocupação nas últimas 4 semanas) para um CD em atenção ou crítico e mostra o resultado do primeiro mês |
 | **Perguntar** | Chat com o agente Genie, com as 4 perguntas do diretor como sugestões clicáveis |
 
-🎬 [Vídeo do app, tela Unidades em risco](docs/videos/torre_risco.mp4)
+🎬 **App, tela Unidades em risco**
+
+https://github.com/user-attachments/assets/9299ab0c-7dd4-44e3-86e1-4159e73ea2be
 
 ![Tela Simulador de realocação do app, levando o MOT-0025 do CD03 para o CD01](docs/imagens/torre_realocacao.png)
 
-🎬 [Vídeo do app, tela Perguntar, com uma resposta do Genie](docs/videos/app_perguntar.mp4)
+🎬 **App, tela Perguntar, com uma resposta do Genie**
+
+https://github.com/user-attachments/assets/7f772b6e-ee5c-4252-b77f-c706ba18f8cf
 
 **Genie** "NovaRota · Diretoria" (`resources/genie.genie_space.yml`): 9 tabelas, 3 metric views,
 instruções de negócio (HOJE, regra do farol, SUM/SUM, SLA do cliente × contratual, SLA sob
 suspeita, Black Friday) e um exemplo de SQL para cada pergunta do diretor.
 
-🎬 [Vídeo do Genie respondendo "O que vai dar errado no próximo mês, e o que eu faço agora?"](docs/videos/genie_responde.mp4)
+🎬 **Genie respondendo "O que vai dar errado no próximo mês, e o que eu faço agora?"**
+
+https://github.com/user-attachments/assets/7bc049c4-5b64-4b19-be00-477e43f5b9b7
 
 ---
 
