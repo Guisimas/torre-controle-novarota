@@ -317,7 +317,7 @@ https://github.com/user-attachments/assets/7bc049c4-5b64-4b19-be00-477e43f5b9b7
 
 ## 📏 Métricas
 
-Números **medidos pelo pipeline**, conferidos com o gabarito da geração dos dados.
+Números **medidos pelo pipeline**, conferidos com o gabarito.
 
 **SLA do cliente:**
 
