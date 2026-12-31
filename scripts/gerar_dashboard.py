@@ -41,7 +41,7 @@ UNIDADE = "CASE WHEN transportadora = 'propria' THEN cd_id ELSE transportadora E
 
 DATASETS = {
     # ---------- operação ----------
-    "kpis_operacao": ("KPIs da operação", f"""
+    "kpis_operacao": ("KPIs da operação", """
 WITH semanas AS (
   SELECT sum(entregas) AS entregas,
          sum(entregas_no_prazo) AS no_prazo,
@@ -125,7 +125,7 @@ FROM motorista_semana
 GROUP BY motorista_id, nome, cd_id, vinculo, temporario
 ORDER BY pct_no_prazo ASC NULLS LAST, baixas_suspeitas DESC
 """),
-    "sac_categoria_unidade": ("Chamados do SAC por categoria e unidade (30 dias)", f"""
+    "sac_categoria_unidade": ("Chamados do SAC por categoria e unidade (30 dias)", """
 SELECT CASE WHEN e.transportadora = 'propria' THEN e.cd_id ELSE e.transportadora END AS unidade,
        s.categoria,
        count(*) AS chamados
@@ -414,7 +414,7 @@ def pagina_parceiras():
                    "scale": {"type": "categorical", "mappings": [
                        {"value": c, "color": h} for c, h in zip(
                            ["combustível", "agregado", "pedágio", "folha", "manutenção", "transportadora"],
-                           CORES_CUSTO)]}}},
+                           CORES_CUSTO, strict=True)]}}},
         "Custo por categoria e unidade", posicao(6, 5, 6, 8),
         "Agosto a novembro, sem o aluguel do CD"))
     w.append(tabela(

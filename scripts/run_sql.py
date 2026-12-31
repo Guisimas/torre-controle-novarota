@@ -8,7 +8,11 @@ quebra o YAML das metric views (`CREATE VIEW ... WITH METRICS`).
 Uso:
   python3 scripts/run_sql.py <arquivo.sql> --profile <perfil> [--warehouse ID] [--quiet] [--continuar]
 """
-import argparse, json, subprocess, sys, time
+import argparse
+import json
+import subprocess
+import sys
+import time
 
 
 def dividir(sql: str) -> list[str]:

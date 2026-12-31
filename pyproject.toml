@@ -11,12 +11,16 @@ dependencies = [
     # add dependencies to the 'environment' section of your pipeline.yml file instead
 ]
 
+[project.optional-dependencies]
+spark = [
+    # os testes rodam os SQL da silver no Spark local; o try_to_date só existe a partir do 4.1
+    "pyspark>=4.1,<4.2",
+]
+
 [dependency-groups]
 dev = [
     "pytest",
     "ruff",
-    "databricks-dlt",
-    "databricks-connect>=16.4,<16.5",
     "ipykernel",
 ]
 
@@ -32,3 +36,22 @@ packages = ["src"]
 
 [tool.ruff]
 line-length = 120
+target-version = "py312"
+src = ["src", "tests"]
+extend-exclude = ["*.ipynb", "torre-novarota"]  # notebooks do Databricks (%sql, spark, dbutils) e o app em TypeScript
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]  # acentos em strings/comentários em pt-BR
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/*.py" = ["E741", "SIM115"]  # scripts curtos de linha de comando
+
+[tool.ruff.format]
+exclude = ["scripts/*.py"]  # listas de widgets e consultas alinhadas à mão
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "spark: testes que precisam de PySpark + Java 17",
+]

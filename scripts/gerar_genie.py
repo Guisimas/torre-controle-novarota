@@ -28,7 +28,8 @@ TABELAS = {
                            "custo_total (sem aluguel), entregas e custo_por_entrega. Novembro só tem a fatura "
                            "da última semana de outubro das parceiras.",
     f"{G}.unidade_situacao_atual": "A fotografia de hoje (01/11/2026) das 7 unidades: SLA do período e das "
-                                   "últimas 4 semanas, tendência, custo, baixas suspeitas e situação. Use para ranking.",
+                                   "últimas 4 semanas, tendência, custo, baixas suspeitas e situação. "
+                                   "Use para ranking.",
     f"{G}.motorista_semana": "Uma linha por motorista e semana com rota: rotas, paradas, capacidade_paradas, "
                              "pct_ocupacao, entregas, pct_no_prazo, baixas_suspeitas, tickets_sac e sla_sob_suspeita.",
     f"{G}.sac_classificado": "Um chamado do SAC por linha, com a categoria (nao_recebido, atraso, cancelamento, "

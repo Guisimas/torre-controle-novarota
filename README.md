@@ -172,6 +172,7 @@ src/
   metricas/     as 3 metric views
 resources/      job, pipeline, dashboard e Genie (Asset Bundle)
 scripts/        gerar_dashboard.py, gerar_genie.py, run_sql.py e genie.py
+tests/          pytest: contrato dos SQL e regras de limpeza da Silver no Spark local
 benchmarks/     20 perguntas do Genie com a resposta esperada e o SQL de referência
 torre-novarota/ app Databricks (AppKit + React): Unidades em risco, Simulador e Perguntar
 ```
@@ -247,6 +248,12 @@ O dashboard e o Genie são **escritos como código**: `scripts/gerar_dashboard.p
 | Metric views | `python scripts/run_sql.py <consulta MEASURE()>` | 91,76% geral, CD01 86,55% e R$ 11,11, 7 unidades |
 | Genie | `python scripts/genie.py benchmark "NovaRota · Diretoria" benchmarks/genie-benchmark-diretoria.json` | pelo menos 16/20 |
 | App | `npm run typecheck && npm run lint` (em `torre-novarota/`) | sem erros |
+| Contrato dos SQL e do job (sem Spark) | `uv run pytest -m "not spark"` | 31 passando |
+| Regras de limpeza da Silver (Spark local) | `uv run pytest -m spark` | 47 passando: os mesmos SQL do pipeline, pelo executor `tests/fixtures/silver_local.py` |
+
+O CI (`.github/workflows/ci.yml`) roda ruff e pytest a cada PR e a cada push na `main`, sem acessar
+o Databricks. Para rodar localmente: `uv sync --extra spark` e Java 17; no Windows, o Spark também
+precisa do `winutils.exe` (`HADOOP_HOME`).
 
 ---
 
