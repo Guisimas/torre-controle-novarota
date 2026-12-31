@@ -1,5 +1,7 @@
 # 🚚 Torre de Controle Logística · NovaRota
 
+![CI](https://github.com/Guisimas/torre-controle-novarota/actions/workflows/ci.yml/badge.svg)
+
 **Dados de 10 sistemas de um marketplace, do arquivo bruto no data lake ao SLA confiável, ao custo por entrega e à baixa falsa, num job só.**
 
 > **Stack:** Databricks Free Edition (serverless) · Unity Catalog · Lakeflow Spark Declarative
